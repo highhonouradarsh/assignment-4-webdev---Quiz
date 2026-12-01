@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quiz</title>
+    <style>
+        :root { color-scheme: light dark; }
+        body { font-family: system-ui, sans-serif; max-width: 480px; margin: 2rem auto; padding: 0 1rem; line-height: 1.5; }
+        input, button { font-size: 1rem; padding: 0.6rem 0.8rem; margin: 0.25rem 0; }
+        input { width: 100%; box-sizing: border-box; }
+        button { cursor: pointer; }
+        #feedback { min-height: 1.5em; font-weight: 600; }
+    </style>
+</head>
+<body>
+    <h1>Quiz</h1>
+    <div id="app"></div>
+
+    <script>
+        // Each question has a list of accepted answers (all lowercase).
+        const quizQuestions = [
+            { question: "What is the capital of Japan?", answers: ["tokyo"] },
+            { question: "Which planet is closest to the Sun?", answers: ["mercury"] },
+            { question: "What is 9 x 6?", answers: ["54", "fifty-four", "fifty four"] },
+            { question: "Who painted the Mona Lisa?", answers: ["leonardo da vinci", "da vinci", "leonardo"] },
+            { question: "Which language is used to style web pages?", answers: ["css", "cascading style sheets"] },
+        ];
+
+        const app = document.getElementById("app");
+        let current = 0;
+        let score = 0;
+
+        function showStart() {
+            current = 0;
+            score = 0;
+            app.innerHTML = `
+                <p>Answer ${quizQuestions.length} questions. Type your answer and press Enter.</p>
+                <button id="start">Start Quiz</button>`;
+            document.getElementById("start").addEventListener("click", showQuestion);
+        }
+
+        function showQuestion() {
+            const q = quizQuestions[current];
+            app.innerHTML = `
+                <p>Question ${current + 1} of ${quizQuestions.length}</p>
+                <h2>${q.question}</h2>
+                <input id="answer" type="text" autocomplete="off" autofocus>
+                <button id="submit">Submit</button>
+                <p id="feedback"></p>`;
+            const input = document.getElementById("answer");
+            input.focus();
+            document.getElementById("submit").addEventListener("click", checkAnswer);
+            input.addEventListener("keydown", (e) => { if (e.key === "Enter") checkAnswer(); });
+        }
+
+        function checkAnswer() {
+            const q = quizQuestions[current];
+            const value = document.getElementById("answer").value.toLowerCase().trim();
+            const correct = q.answers.includes(value);
+            if (correct) score++;
+
+            const isLast = current === quizQuestions.length - 1;
+            app.innerHTML = `
+                <p>Question ${current + 1} of ${quizQuestions.length}</p>
+                <h2>${q.question}</h2>
+                <p id="feedback">${correct ? "Correct!" : "Wrong! The correct answer is: " + q.answers[0]}</p>
+                <button id="next">${isLast ? "See score" : "Next question"}</button>`;
+            document.getElementById("next").addEventListener("click", () => {
+                current++;
+                isLast ? showResult() : showQuestion();
+            });
+        }
+
+        function showResult() {
+            app.innerHTML = `
+                <h2>Quiz over!</h2>
+                <p>Your final score is ${score} out of ${quizQuestions.length}.</p>
+                <button id="again">Play again</button>`;
+            document.getElementById("again").addEventListener("click", showStart);
+        }
+
+        showStart();
+    </script>
+</body>
+</html>
